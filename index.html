@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapsmith · free PBR map generator</title>
+  <meta name="description" content="Turn a photo or height map into albedo, normal, height, ambient occlusion, curvature and ORM maps for Unreal, Unity, Blender and Godot. Free, runs on your GPU, files never leave your computer." />
+  <meta property="og:title" content="Mapsmith · free PBR map generator" />
+  <meta property="og:description" content="One photo in, a full PBR texture set out. Free and open source, runs in your browser on your GPU." />
+  <meta property="og:image" content="https://p1xelrise.github.io/mapsmith/img/social.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="./" aria-label="Mapsmith home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#1d1e22" stroke="#2d2f36"></rect>
+        <path d="M7 24V10l9 8.5L25 10v14" fill="none" stroke="#ff8a3d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="16" cy="6.5" r="1.9" fill="#ffc28f"></circle>
+      </svg>
+      <span>mapsmith</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#engines">Engines</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/p1xelrise/mapsmith">GitHub</a>
+      <a class="btn small" href="./app/">Open the app</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>One photo in.<br />Every map out.</h1>
+        <p class="lead">Mapsmith turns a texture photo or height map into albedo, normal, height, ambient occlusion, curvature and packed ORM maps, ready for Unreal, Unity, Blender and Godot.</p>
+        <div class="actions">
+          <a class="btn" href="./app/">Open Mapsmith</a>
+          <a class="btn ghost" href="https://github.com/p1xelrise/mapsmith">View the source</a>
+        </div>
+        <p class="fine">Free and open source. Runs in Chrome or Edge on your own graphics card. Windows app coming soon.</p>
+      </div>
+
+      <figure class="strip">
+        <img src="/img/hero-strip.jpg" width="1536" height="639" alt="A brick wall shown as six vertical slices: the original photo, then the albedo, normal, height, ambient occlusion and curvature maps Mapsmith made from it." />
+        <figcaption>
+          <span>Photo</span><span>Albedo</span><span>Normal</span><span>Height</span><span>Ambient occlusion</span><span>Curvature</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="engines" id="engines">
+      <div class="section-head">
+        <h2>Exports that drop straight into your engine</h2>
+        <p>Pick your engine once. Mapsmith sets the normal format, packs the right channels and names every file the way that engine expects.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Engine</th><th scope="col">Normal map</th><th scope="col">Packed map</th><th scope="col">File names</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Unreal</th><td>DirectX</td><td>ORM: occlusion, roughness, metallic</td><td><code>T_Brick_BC</code> <code>T_Brick_N</code> <code>T_Brick_ORM</code></td></tr>
+            <tr><th scope="row">Unity</th><td>OpenGL</td><td>HDRP mask map: metallic, occlusion, detail, smoothness</td><td><code>Brick_Albedo</code> <code>Brick_Normal</code> <code>Brick_MaskMap</code></td></tr>
+            <tr><th scope="row">Blender</th><td>OpenGL</td><td>ORM, glTF layout</td><td><code>Brick_basecolor</code> <code>Brick_normal</code> <code>Brick_orm</code></td></tr>
+            <tr><th scope="row">Godot</th><td>OpenGL</td><td>ORM</td><td><code>Brick_albedo</code> <code>Brick_normal</code> <code>Brick_orm</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Height exports at 16-bit by default, so displacement stays smooth. Any map can be switched to 8 or 16-bit.</p>
+    </section>
+
+    <section class="how" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Drop in a texture</h3>
+          <p>A colour photo or scan from Poly Haven, ambientCG or your own camera, or a greyscale height map. Mapsmith tells them apart on its own.</p>
+        </li>
+        <li>
+          <h3>Tune it on a live 3D preview</h3>
+          <p>Strength, blur, ambient occlusion depth, de-lighting and seamless tiling update as you drag. Check the result on a sphere, cube or plane, under your own HDRI.</p>
+        </li>
+        <li>
+          <h3>Export the set</h3>
+          <p>Six engine-ready PNGs at full resolution, in one ZIP. Material presets for brick, stone, wood, fabric, metal, concrete and tiles get you close in one click.</p>
+        </li>
+      </ol>
+    </section>
+
+    <figure class="shot">
+      <img src="/img/app.jpg" width="1440" height="900" loading="lazy" alt="The Mapsmith app: a list of maps on the left, a brick-textured sphere in the centre, and the normal map settings on the right." />
+      <figcaption>The maps you're making sit on the left, a live preview in the middle, and the selected map's settings on the right.</figcaption>
+    </figure>
+
+    <section class="facts">
+      <div>
+        <h2>Your textures stay on your computer</h2>
+        <p>Everything runs in your browser, on your graphics card. Images are never uploaded, so there's no account, no queue and no size limit beyond your GPU's memory.</p>
+      </div>
+      <div>
+        <h2>What you need</h2>
+        <p>Chrome or Edge 113 or newer with a WebGPU-capable graphics card. Firefox and Safari support for WebGPU is still arriving. 8 and 16-bit PNG, JPG and WebP open in the browser; TIFF and EXR will open in the Windows app.</p>
+      </div>
+      <div>
+        <h2>Coming next</h2>
+        <p>Height from photos with large, medium and fine detail controls, a roughness map from the photo, and a Windows desktop app with automatic updates.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Mapsmith is free and open source under the MIT license. Made by <a href="https://github.com/p1xelrise">p1xelrise</a>.</p>
+    <p>Found a problem or have an idea? <a href="https://github.com/p1xelrise/mapsmith/issues">Open an issue on GitHub</a>.</p>
+    <p class="credit">Brick reference texture from the three.js examples. Sample asphalt photo by Rob Tuytel, Poly Haven, CC0.</p>
+  </footer>
+  <script type="module" src="/src/landing.js"></script>
+</body>
+</html>

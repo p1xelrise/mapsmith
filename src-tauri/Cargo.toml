@@ -1,0 +1,29 @@
+[package]
+name = "mapsmith"
+version = "0.3.0"
+description = "Mapsmith — free GPU-powered PBR texture map generator"
+edition = "2021"
+
+[lib]
+name = "mapsmith_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+image = "0.25"
+serde = { version = "1", features = ["derive"] }
+
+# Image decoding is very slow unoptimised; keep dependencies fast in dev builds.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

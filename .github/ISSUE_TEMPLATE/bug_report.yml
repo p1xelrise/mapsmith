@@ -1,0 +1,37 @@
+name: Bug report
+description: Something doesn't work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a 4K PNG height map
+        2. Set Engine to Unity
+        3. Export
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131 / Edge 131 / Windows app 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card
+      description: Shown at the bottom right of the app.
+      placeholder: NVIDIA GeForce RTX 4070
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or files
+      description: Drag in a screenshot. If a texture causes it, attach it if you can share it.

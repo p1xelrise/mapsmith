@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapsmith · PBR map generator</title>
+  <meta name="description" content="Turn a photo or height map into a full PBR texture set: albedo, normal, height, AO, curvature and ORM. Free, runs on your GPU, files never leave your computer." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+<div id="app">
+
+  <!-- Top bar -->
+  <header id="topbar">
+    <a class="brand" id="brand-link" href="../" title="About Mapsmith">
+      <svg width="30" height="30" viewBox="0 0 32 32" role="img" aria-label="Mapsmith">
+        <rect width="32" height="32" rx="8" fill="#1d1e22" stroke="#2d2f36"></rect>
+        <path d="M7 24V10l9 8.5L25 10v14" fill="none" stroke="#ff8a3d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <circle cx="16" cy="6.5" r="1.9" fill="#ffc28f"></circle>
+      </svg>
+      <span class="wordmark">mapsmith</span>
+    </a>
+    <span class="divider"></span>
+    <button id="btn-open" class="chip file-chip" title="Open a height map (Ctrl+O)">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5V12a1.5 1.5 0 001.5 1.5h10A1.5 1.5 0 0014.5 12V6.5A1.5 1.5 0 0013 5H8L6.5 3H3a1.5 1.5 0 00-1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <span id="file-name">No file</span>
+      <span id="file-meta" class="muted"></span>
+    </button>
+    <button id="btn-sample" class="ghost small" title="Load the built-in seamless brick height map">Sample height</button>
+    <button id="btn-sample-photo" class="ghost small" title="Load a sample photo: Asphalt 02 by Rob Tuytel, Poly Haven (CC0)">Sample photo</button>
+    <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.exr" hidden />
+
+    <span class="spacer"></span>
+
+    <div id="engine" class="seg-pill" role="group" aria-label="Engine target"></div>
+
+    <div class="menu-wrap">
+      <button id="btn-preset" class="chip" aria-haspopup="true" aria-expanded="false">
+        <span>Preset: <span id="preset-name">Default</span></span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <div id="preset-menu" class="menu" hidden>
+        <div class="menu-title">Material presets</div>
+        <div id="preset-list"></div>
+        <div id="user-preset-list"></div>
+        <form id="preset-save" class="menu-save">
+          <input id="preset-save-name" type="text" placeholder="Save current as…" aria-label="New preset name" spellcheck="false" />
+          <button type="submit" class="small">Save</button>
+        </form>
+      </div>
+    </div>
+
+    <button id="btn-export" class="primary" disabled title="Export (Ctrl+E)">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v7.5M3.8 6l3.2 3.2L10.2 6M2 12.5h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="export-label">Export</span>
+    </button>
+  </header>
+
+  <div id="workspace">
+    <!-- Map stack -->
+    <aside id="maps" aria-label="Maps">
+      <div class="panel-head"><span class="caps">Maps</span><span id="maps-count" class="muted"></span></div>
+      <div id="map-list"></div>
+      <div class="locked-card">
+        <div class="locked-title">Roughness</div>
+        <span id="locked-text"></span>
+      </div>
+    </aside>
+
+    <!-- Viewport -->
+    <main id="center">
+      <div id="viewbar">
+        <div class="seg-pill small" role="group" aria-label="View">
+          <button id="view-3d" class="on" aria-pressed="true">3D</button>
+          <button id="view-2d" aria-pressed="false">2D</button>
+        </div>
+        <div id="tools-3d" class="toolgroup">
+          <button class="icon-btn" data-model="sphere" aria-label="Sphere" title="Sphere"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+          <button class="icon-btn" data-model="plane" aria-label="Plane" title="Plane"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11l6-4 6 4-6 3.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+          <button class="icon-btn" data-model="cube" aria-label="Cube" title="Cube"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l5.5 3v6L8 14l-5.5-3V5zM2.5 5L8 8l5.5-3M8 8v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
+          <button class="icon-btn" data-model="cylinder" aria-label="Cylinder" title="Cylinder"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="5" ry="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        </div>
+        <div id="tools-2d" class="toolgroup" hidden>
+          <button id="btn-compare" class="chip small" aria-pressed="false" title="Split view: source height vs. this map (C)">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M2 3h3v8H2zM9 3h3v8H9z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            Compare
+          </button>
+          <button id="btn-tile" class="chip small" aria-pressed="false" title="Repeat 3×3 to check seams (T)">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5h11v11h-11zM5.2 1.5v11M8.8 1.5v11M1.5 5.2h11M1.5 8.8h11" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+            Tile 3×3
+          </button>
+        </div>
+        <span class="spacer"></span>
+        <div id="tools-env" class="toolgroup">
+          <button id="btn-hdri" class="chip small" title="Use your own .hdr as the environment">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 7h11M7 1.5c2 1.8 2 9.2 0 11M7 1.5c-2 1.8-2 9.2 0 11" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+            <span id="env-name">Studio</span>
+          </button>
+          <button id="btn-hdri-reset" class="ghost small" title="Back to the built-in studio lighting" hidden>Reset</button>
+          <input type="file" id="hdri-input" accept=".hdr" hidden />
+        </div>
+      </div>
+
+      <div id="viewport">
+        <div id="view3d"></div>
+        <div id="view2d-wrap" hidden>
+          <canvas id="view2d"></canvas>
+          <span id="badge-left" class="view-badge left" hidden>Source height</span>
+          <span id="badge-right" class="view-badge right" hidden></span>
+        </div>
+        <div id="drop-overlay" hidden><div>Drop a height map</div></div>
+        <div id="error" role="alert" hidden></div>
+      </div>
+
+      <footer id="status">
+        <span id="status-left">Starting GPU…</span>
+        <span id="status-mid" class="muted"></span>
+        <span class="spacer"></span>
+        <span id="status-gpu" class="muted"></span>
+        <span class="muted kbd-hint">Ctrl+O open · Ctrl+E export · 1–5 maps · V view</span>
+      </footer>
+    </main>
+
+    <!-- Inspector -->
+    <aside id="inspector" aria-label="Inspector">
+      <div class="panel-head column">
+        <span class="caps">Inspector</span>
+        <h2 id="insp-title">Normal</h2>
+      </div>
+      <div id="insp-body"></div>
+
+      <section id="output" class="insp-section">
+        <div class="section-title">Output</div>
+        <div class="field toggle">
+          <label class="f-label" for="out-name">Texture name</label>
+          <input id="out-name" class="f-text" type="text" value="Texture" spellcheck="false" />
+        </div>
+        <div class="kv"><span>File</span><span id="out-file" class="mono"></span></div>
+        <div id="out-bits"></div>
+        <details class="naming">
+          <summary>Naming template</summary>
+          <input id="out-template" class="f-text" type="text" spellcheck="false" aria-label="Naming template" />
+          <p class="hint">Use {name} and {suffix}. Changing the engine resets it.</p>
+        </details>
+      </section>
+
+      <details id="scene" class="insp-section">
+        <summary class="section-title">Preview scene</summary>
+        <div id="scene-body"></div>
+      </details>
+
+      <div class="spacer-v"></div>
+      <button id="btn-reset-map" class="ghost wide">Reset to preset</button>
+    </aside>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

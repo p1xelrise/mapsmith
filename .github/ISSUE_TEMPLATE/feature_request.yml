@@ -1,0 +1,15 @@
+name: Idea or feature request
+description: Suggest something that would help your texturing work
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Mapsmith to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How would it help your work?
+      description: Which engine or tool do you use, and what are you making?
