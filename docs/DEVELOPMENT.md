@@ -45,6 +45,19 @@ npm run dev
 
 then open http://localhost:1420/app/ (the landing page is at http://localhost:1420/).
 
+## Tests
+
+```
+npm test            # unit tests, about 2 seconds
+npm run build
+npm run test:e2e    # browser test of the built site (needs: npx playwright install chromium)
+```
+
+The browser test runs Chromium on a software GPU, so it works on machines without a
+graphics card, including GitHub's. It checks the GPU results against a CPU reference,
+loads the sample photo, uses the presets and detail controls, and opens the exported ZIP.
+To test a dev server instead: `MAPSMITH_URL=http://localhost:1420/ node tests/e2e/run.mjs`.
+
 ## Build the portable .exe and the installer
 
 ```
@@ -97,7 +110,10 @@ src/preview/preview.js  three.js PBR preview
 src/io/png.js           8/16-bit PNG encoder/decoder (no dependencies)
 src/io/source.js        image loading (8/16-bit, float), grey detection, downsampling
 src/io/height.js        built-in sample height map
-src/photo/prep.js       de-light, make tileable, albedo, height from photo
+src/photo/prep.js       de-light, make tileable, albedo
+src/photo/bands.js      height from photos: detail bands, plateau, cavity, fast blurs
+tests/unit/             unit tests (node --test)
+tests/e2e/run.mjs       browser test of the built site
 src/io/platform.js      bridge to the native side (dialogs, files, drag & drop)
 src/export.js           map packing, naming, thumbnails
 src-tauri/              Rust side: 16/32-bit decoding, file writing

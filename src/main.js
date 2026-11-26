@@ -22,7 +22,11 @@ import {
 } from './ui/schema.js';
 import { el, buildField, segmentField } from './ui/controls.js';
 
-const PREVIEW_MAX = 1024;
+// Live editing resolution. ?preview=512 lowers it (slower GPUs, automated tests).
+const PREVIEW_MAX = (() => {
+  const v = Number(new URLSearchParams(location.search).get('preview'));
+  return Number.isFinite(v) && v >= 128 && v <= 2048 ? Math.round(v) : 1024;
+})();
 const THUMB = 104; // 52 px at 2x
 const SETTINGS_KEY = 'mapsmith.settings.v1';
 const LAST_FOLDER_KEY = 'mapsmith.lastFolder';
@@ -263,6 +267,7 @@ function onParam(key, value) {
   state.params[key] = value;
   saveSettings();
   if (key === 'normalFormat') { updateMapCards(); renderInspector(); }
+  if (key === 'bandsForHeight') renderInspector();
   if (PREP_PARAMS.has(key)) {
     state.prepDirty = true;
     process();
@@ -300,12 +305,20 @@ function renderInspector() {
       : 'Greyscale height map: brighter is higher.' }));
     body.append(s);
   }
+  const photo = state.mode === 'photo';
+  const bandsOn = photo || state.params.bandsForHeight;
   for (const sec of INSPECTOR[id]) {
-    if (sec.photoOnly && state.mode !== 'photo') continue;
+    if (sec.photoOnly && !photo) continue;
+    // Detail bands always shape photo height; for height maps they are opt-in.
+    let fields = sec.fields;
+    if (sec.bands) {
+      fields = fields.filter((k) => (k === 'bandsForHeight' ? !photo : bandsOn));
+      if (!fields.length) continue;
+    }
     const s = el('section', { class: 'insp-section' });
     if (sec.title) s.append(el('div', { class: 'section-title', text: sec.title }));
-    if (sec.note) s.append(el('div', { class: 'section-note', text: sec.note }));
-    for (const key of sec.fields) {
+    if (sec.note && (!sec.bands || bandsOn)) s.append(el('div', { class: 'section-note', text: sec.note }));
+    for (const key of fields) {
       let note = null;
       if (key === 'normalFormat') {
         note = state.params.normalFormat === engineCfg().normalFormat ? `Set by ${engineCfg().label}` : 'Custom';
@@ -830,6 +843,9 @@ async function loadSamplePhoto() {
     showError(`Could not load the sample photo: ${e.message || e}`);
   }
 }
+
+// Read-only handle for debugging in the console and for the automated tests.
+window.__mapsmith = { get state() { return state; }, version: '0.4.0' };
 
 async function start() {
   // The logo links to the landing page on the web; the desktop app has none.

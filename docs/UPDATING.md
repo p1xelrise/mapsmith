@@ -15,12 +15,18 @@ something is pushed to the `main` branch. There is nothing to upload by hand.
    git push
    ```
 
-4. Watch it build under the repository's **Actions** tab. A green tick after about
-   1–2 minutes means it's live. Refresh the site (Ctrl+F5 if the old version sticks).
+4. Watch it under the repository's **Actions** tab ("Test and deploy"). It runs the
+   unit tests and a browser test of the built site, then publishes. A green tick after
+   about 5–10 minutes means it's live. Refresh the site (Ctrl+F5 if the old version sticks).
 
-If the build fails (red cross), open the failed run, copy the error and fix it or paste
-it to Claude. The previous version stays live until a build succeeds, so a broken
-build never takes the site down.
+If a test fails (red cross), the site is not updated, so visitors keep the last good
+version. Open the failed run: failed checks are listed at the top as annotations. Fix it,
+or paste them to Claude.
+
+You can run the quick tests before pushing with `npm test` (about 2 seconds).
+
+For bigger changes, push to a branch first (`git push origin my-branch`): the tests run
+on every branch, but only `main` is published.
 
 ## Releasing a new version
 
@@ -45,11 +51,11 @@ portable .exe automatically. That workflow is the next stage.)
 Every push is kept in the history, so nothing is ever lost.
 
 - Undo the last pushed commit: `git revert HEAD` then `git push`.
-- Or on GitHub: open **Actions → Deploy web app**, pick an older successful run and
+- Or on GitHub: open **Actions → Test and deploy**, pick an older successful run on main and
   choose **Re-run all jobs** to redeploy it while you fix things.
 
 ## One-time setup (already done when the repo was created)
 
 - Repository: https://github.com/p1xelrise/mapsmith (public)
 - **Settings → Pages → Build and deployment → Source: GitHub Actions**
-- The workflow lives in `.github/workflows/pages.yml`
+- The workflow lives in `.github/workflows/ci.yml`

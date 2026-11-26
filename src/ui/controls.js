@@ -27,7 +27,8 @@ export function rangeField(key, def, value, defaultValue, onChange) {
   const clamp = (v) => Math.min(def.max, Math.max(def.min, v));
   const snap = (v) => Math.round(v / def.step) * def.step;
 
-  const label = el('label', { class: 'f-label scrub', for: id, title: 'Drag to adjust · double-click to reset', text: def.label });
+  const tip = `${def.hint ? `${def.hint}. ` : ''}Drag to adjust, double-click to reset.`;
+  const label = el('label', { class: 'f-label scrub', for: id, title: tip, text: def.label });
   const num = el('input', { class: 'f-num', id, type: 'text', inputmode: 'decimal', value: fmt(value), spellcheck: 'false' });
   const slider = el('input', { class: 'f-slider', type: 'range', min: def.min, max: def.max, step: def.step, value, 'aria-label': def.label, tabindex: '-1' });
 

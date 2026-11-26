@@ -16,8 +16,10 @@ Unreal, Unity, Blender and Godot.
 - **Engine targets.** One click sets the normal format (DirectX or OpenGL), channel
   packing (ORM or Unity's HDRP mask map) and file names for Unreal, Unity, Blender or Godot.
 - **Live 3D preview** on a sphere, cube, plane or cylinder, with displacement and your own HDRI.
+- **Height from photos** by detail bands (large shapes, medium detail, fine grain) with
+  plateau and cavity controls, so bricks stand up and mortar sinks in.
 - **De-light and make tileable** for photos with uneven light or visible seams.
-- **Material presets** for brick, stone, wood, fabric, metal, concrete and tiles, plus your own.
+- **Material presets** for brick, stone, wood, asphalt, fabric, metal, concrete and tiles, plus your own.
 - **Full-resolution export** with 16-bit height, as one ZIP.
 - **Private.** Everything runs on your graphics card, in your browser. Images are never uploaded.
 
@@ -51,17 +53,19 @@ and WebP open in the browser; TIFF and EXR will open in the upcoming Windows app
 | T | Tile 3×3 (2D) |
 
 Drag a setting's label sideways to scrub its value (Shift for fine steps); double-click it to reset.
+On a slower graphics card, add `?preview=512` to the app's address to edit at a lower resolution
+(exports stay full size).
 
 ## Roadmap
 
-- Height from photos with large, medium and fine detail bands, plateau and cavity controls
 - Roughness map from the photo
 - Windows desktop app with automatic updates, TIFF and EXR support
 
 ## Contributing and feedback
 
 Bug reports and ideas are welcome in [Issues](https://github.com/p1xelrise/mapsmith/issues).
-To run Mapsmith locally or build the desktop app, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+To run Mapsmith locally, run the tests or build the desktop app, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Every push runs the tests on GitHub; the live site only updates when they pass.
 
 ## License and credits
 

@@ -12,6 +12,8 @@
  * Works one channel at a time to keep memory low on 8K images.
  */
 
+import { bandHeight } from './bands.js';
+
 const LUMA = [0.2126, 0.7152, 0.0722];
 
 const srgbToLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
@@ -339,7 +341,8 @@ function normalize(a, lo, hi) {
 /**
  * Prepare a source.
  * @param src   source (see io/source.js), any resolution
- * @param p     params: delight, delightRadius, tileable, tileWidth
+ * @param p     params: delight, delightRadius, tileable, tileWidth,
+ *              detailLarge, detailMedium, detailFine, plateau, cavity, flatten, bandsForHeight
  * @param mode  'photo' | 'height'
  * @returns {{height: Float32Array, albedo: Uint16Array|null, width, height}}
  */
@@ -353,16 +356,19 @@ export function prepare(src, p, mode) {
     let hgt = src.channels === 1 ? channel(src, 0, false) : luminance(src, false);
     if (src.linear) { const [lo, hi] = percentiles(hgt, 0, 1); normalize(hgt, lo, hi); }
     if (tile) hgt = makeTileable(hgt, w, h, tw, 1);
+    // Detail bands are optional for height maps (they reshape an artist's map).
+    if (p.bandsForHeight) hgt = bandHeight(hgt, w, h, bandParams(p), tile || seamRatio(hgt, w, h) < 2);
     return { width: w, height: h, heightField: hgt, albedo: null };
   }
 
   // Photo: lighting is estimated on linear luminance. If the source already
   // tiles, the estimate wraps too, so de-lighting never adds a seam.
   let gain = null;
-  if (p.delight > 0) {
+  let tilesAlready = false;
+  if (p.delight > 0 || !tile) {
     const lum = luminance(src, true);
-    const tilesAlready = seamRatio(lum, w, h) < 2;
-    gain = delightGain(lum, w, h, p.delight, p.delightRadius, tilesAlready);
+    tilesAlready = seamRatio(lum, w, h) < 2;
+    if (p.delight > 0) gain = delightGain(lum, w, h, p.delight, p.delightRadius, tilesAlready);
   }
   const albedo = new Uint16Array(n * 3);
   const yOut = new Float32Array(n);
@@ -379,9 +385,15 @@ export function prepare(src, p, mode) {
       albedo[o] = (toSrgbFast(lin) * 65535 + 0.5) | 0;
     }
   }
-  // Height from luminance (v0.4 replaces this with detail bands, plateau and cavity).
+  // Height from the (de-lit, tiled) luminance by detail bands, plateau and cavity.
   for (let i = 0; i < n; i++) yOut[i] = toSrgbFast(yOut[i]);
-  const [lo, hi] = percentiles(yOut, 0.01, 0.99);
-  normalize(yOut, lo, hi);
-  return { width: w, height: h, heightField: yOut, albedo };
+  const heightField = bandHeight(yOut, w, h, bandParams(p), tile || tilesAlready);
+  return { width: w, height: h, heightField, albedo };
+}
+
+function bandParams(p) {
+  return {
+    large: p.detailLarge, medium: p.detailMedium, fine: p.detailFine,
+    plateau: p.plateau, cavity: p.cavity, flatten: p.flatten,
+  };
 }

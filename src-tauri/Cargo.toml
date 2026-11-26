@@ -1,6 +1,6 @@
 [package]
 name = "mapsmith"
-version = "0.3.0"
+version = "0.4.0"
 description = "Mapsmith — free GPU-powered PBR texture map generator"
 edition = "2021"
 
