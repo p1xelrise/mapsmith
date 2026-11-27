@@ -5,7 +5,7 @@ albedo, normal, height, ambient occlusion, curvature and packed ORM maps, ready 
 Unreal, Unity, Blender and Godot.
 
 **[Open Mapsmith in your browser](https://p1xelrise.github.io/mapsmith/app/)** ·
-[About](https://p1xelrise.github.io/mapsmith/) · Windows app coming soon
+[About](https://p1xelrise.github.io/mapsmith/) · [Support it, pay what you want](https://p1xelrise.gumroad.com/l/mapsmith) · Windows app coming soon
 
 ![A brick wall as six slices: photo, albedo, normal, height, ambient occlusion and curvature](docs/hero-strip.jpg)
 
